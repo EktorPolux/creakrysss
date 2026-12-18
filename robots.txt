@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ektorpolux.github.io/creakrysss/sitemap.xml
