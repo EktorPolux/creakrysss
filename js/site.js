@@ -31,11 +31,12 @@
   // ——— la visionneuse
   const dlg = $('#visionneuse');
   const img = $('#v-photo');
-  let cle = null, n = 0, ouvertePar = null, poussee = false;
+  let cle = null, n = 0, ouvertePar = null, poussee = false, reinitZoom = () => {};
 
   function montre(i, immediat) {
     const u = UNIVERS[cle];
     n = (i + u.photos.length) % u.photos.length;
+    reinitZoom();
     const src = photo(u.photos[n]);
     const alt = `${u.nom}, photographie ${n + 1} sur ${u.photos.length}`;
     if (immediat || !img.getAttribute('src')) { img.src = src; img.alt = alt; }
@@ -93,16 +94,74 @@
   dlg.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); montre(n + (e.key === 'ArrowLeft' ? -1 : 1)); }
   });
-  // feuilleter du doigt
-  let x0 = null, y0 = 0;
-  const zone = $('.v-image');
-  zone.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { x0 = e.clientX; y0 = e.clientY; } });
-  zone.addEventListener('pointerup', e => {
-    if (x0 === null) return;
-    const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) montre(n + (dx < 0 ? 1 : -1));
+  // ——— la photo se manipule du bout des doigts : pincer pour agrandir, toucher deux fois (ou double-clic)
+  // pour zoomer à cet endroit, faire glisser la photo agrandie ; sans zoom, un glissé d’un doigt change de photo.
+  // La page, elle, ne zoome plus : seul le cadre de la photo s’agrandit.
+  const cadre = $('.v-cadre');
+  const doigts = new Map();
+  let z = 1, tx = 0, ty = 0, pince = null, geste = null, dernierToucher = { t: 0, x: 0, y: 0 };
+  const borneZ = v => Math.max(1, Math.min(4, v));
+  function applique(anime) {
+    const w = cadre.clientWidth, hh = cadre.clientHeight;
+    if (z <= 1.01) { z = 1; tx = 0; ty = 0; }
+    tx = Math.min(0, Math.max(w - z * w, tx)); ty = Math.min(0, Math.max(hh - z * hh, ty));
+    img.style.transition = anime ? 'transform .3s ease, opacity .35s ease' : 'opacity .35s ease';
+    img.style.transform = z === 1 ? '' : `translate(${tx}px, ${ty}px) scale(${z})`;
+    cadre.classList.toggle('zoome', z > 1);
+  }
+  function zoomeEn(nz, px, py, anime) { // garde le point (px, py) du cadre sous le doigt
+    const cx = (px - tx) / z, cy = (py - ty) / z;
+    z = borneZ(nz); tx = px - z * cx; ty = py - z * cy;
+    applique(anime);
+  }
+  reinitZoom = () => { z = 1; tx = 0; ty = 0; applique(false); };
+  const local = e => { const r = cadre.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cadre.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    cadre.setPointerCapture?.(e.pointerId);
+    doigts.set(e.pointerId, local(e));
+    if (doigts.size === 2) {
+      const [a, b] = [...doigts.values()];
+      pince = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z, cx: ((a.x + b.x) / 2 - tx) / z, cy: ((a.y + b.y) / 2 - ty) / z };
+      geste = null;
+    } else if (doigts.size === 1) geste = { x: local(e).x, y: local(e).y, tx, ty, multi: false, souris: e.pointerType === 'mouse' };
   });
-  zone.addEventListener('pointercancel', () => { x0 = null; });
+  cadre.addEventListener('pointermove', e => {
+    if (!doigts.has(e.pointerId)) return;
+    doigts.set(e.pointerId, local(e));
+    if (pince && doigts.size >= 2) {
+      const [a, b] = [...doigts.values()];
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      z = borneZ(pince.z * Math.hypot(a.x - b.x, a.y - b.y) / pince.d);
+      tx = mx - z * pince.cx; ty = my - z * pince.cy;
+      applique(false);
+    } else if (geste && z > 1) { // faire glisser la photo agrandie
+      const q = local(e); tx = geste.tx + q.x - geste.x; ty = geste.ty + q.y - geste.y; applique(false);
+    }
+  });
+  function fin(e) {
+    if (!doigts.has(e.pointerId)) return;
+    const q = local(e);
+    doigts.delete(e.pointerId);
+    if (pince) { if (doigts.size < 2) { pince = null; geste = null; if (z < 1.05) reinitZoom(); } return; }
+    if (!geste || e.type === 'pointercancel') { geste = null; return; }
+    const dx = q.x - geste.x, dy = q.y - geste.y, g = geste; geste = null;
+    if (Math.hypot(dx, dy) < 10) { // un toucher : deux de suite, et l’on zoome (ou l’on revient)
+      const t = performance.now();
+      if (t - dernierToucher.t < 320 && Math.hypot(q.x - dernierToucher.x, q.y - dernierToucher.y) < 30) {
+        if (z > 1) { z = 1; applique(true); } else zoomeEn(2.5, q.x, q.y, true);
+        dernierToucher.t = 0;
+      } else dernierToucher = { t, x: q.x, y: q.y };
+      return;
+    }
+    if (z === 1 && !g.souris && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) montre(n + (dx < 0 ? 1 : -1));
+  }
+  cadre.addEventListener('pointerup', fin);
+  cadre.addEventListener('pointercancel', fin);
+  // Safari : empêcher le zoom de toute la page quand on pince la photo
+  cadre.addEventListener('gesturestart', e => e.preventDefault());
+  cadre.addEventListener('touchmove', e => { if (e.touches.length > 1 || z > 1) e.preventDefault(); }, { passive: false });
+  addEventListener('resize', () => { if (dlg.open) reinitZoom(); });
 
   // un lien direct vers une planche (#univers-brocéland) l’ouvre à l’arrivée
   const h = location.hash.match(/^#univers-([a-z]+)$/);

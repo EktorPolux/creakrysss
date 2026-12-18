@@ -282,8 +282,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .visionneuse::backdrop { background: rgb(7 13 9 / .8); backdrop-filter: blur(3px); }
 .v-livre { position: relative; display: grid; grid-template-columns: 1.18fr .82fr; grid-template-rows: minmax(0, 1fr); height: min(640px, calc(100vh - 32px)); height: min(640px, calc(100dvh - 32px)); border-radius: 6px; overflow: hidden; background: #0e1812; box-shadow: 0 30px 90px rgb(0 0 0 / .65), 0 0 0 1px rgb(201 163 92 / .3); }
 .v-image { display: flex; flex-direction: column; min-height: 0; background: radial-gradient(ellipse at 50% 45%, #22342a, #0c140f 75%); }
-.v-cadre { position: relative; flex: 1 1 auto; min-height: 0; }
-#v-photo { width: 100%; height: 100%; object-fit: contain; transition: opacity .35s ease; }
+.v-cadre { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; touch-action: pan-y; cursor: zoom-in; user-select: none; -webkit-user-select: none; }
+.v-cadre.zoome { touch-action: none; cursor: grab; }
+.v-cadre.zoome .v-fleche { opacity: .35; }
+#v-photo { width: 100%; height: 100%; object-fit: contain; transform-origin: 0 0; transition: opacity .35s ease; -webkit-user-drag: none; }
 #v-photo.change { opacity: 0; }
 .v-fleche { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgb(236 213 156 / .45); background: rgb(10 18 13 / .55); color: #f0dfb0; font-size: 28px; line-height: 1; padding-bottom: 3px; transition: background .3s; }
 .v-fleche:hover { background: rgb(10 18 13 / .8); }
@@ -297,7 +299,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .v-fiche { list-style: none; padding: 0; }
 .v-fiche li { position: relative; padding: 4px 0 4px 20px; font-size: 14px; line-height: 1.5; color: #4d4130; }
 .v-fiche li::before { content: ""; position: absolute; left: 1px; top: 10px; width: 9px; height: 9px; background: var(--etincelle) center / contain no-repeat; }
-.v-compte { margin: 18px 0 12px; font-size: 12px; color: var(--sepia); }
+.v-compte { margin: 18px 0 2px; font-size: 12px; color: var(--sepia); }
+.v-astuce { margin: 0 0 14px; font: italic 500 15px/1.4 var(--serif); color: var(--sepia); opacity: .85; }
+.astuce-souris { display: none; }
+@media (hover: hover) and (pointer: fine) { .astuce-doigt { display: none; } .astuce-souris { display: inline; } }
 .bouton-encre { color: #f3e6c4; background: var(--cuir); box-shadow: inset 0 0 0 1px rgb(201 163 92 / .35); }
 .bouton-encre:hover { background: #29453a; }
 .bouton-encre::after { content: "↗"; }
