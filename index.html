@@ -6,6 +6,7 @@
   <title>Créakrysss — Mon univers féerique · lanternes et petits mondes faits main</title>
   <meta name="description" content="Lanternes et petits mondes féeriques faits main par Krysss, artiste créatrice à Thoiry (Yvelines). Chaque pièce est unique, de 15 à 50 €.">
   <meta name="theme-color" content="#16271d">
+  <meta name="color-scheme" content="only light">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Créakrysss">
@@ -22,7 +23,13 @@
   <link rel="preload" href="public/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="public/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/grimoire.css">
-  <script>document.documentElement.className = 'js';</script>
+  <script>
+    document.documentElement.className = 'js';
+    // Le grimoire s’ouvre toujours sur sa couverture : une ancre de chapitre restée dans l’adresse (#univers…)
+    // ne fait plus glisser la page toute seule à l’ouverture. Seul un lien vers une planche (#univers-broceland) l’ouvre.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (/^#(univers|conte|atelier|contact|haut|main)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  </script>
   <script src="js/site.js" defer></script>
   <script src="js/foret.js" defer></script>
   <script type="application/ld+json">
@@ -132,56 +139,56 @@
         </header>
         <ol class="planches">
           <li class="planche revele" style="--i:0">
-            <figure class="planche-image"><img src="public/images/piece-40.jpeg" srcset="public/images/piece-40-360.jpeg 360w, public/images/piece-40.jpeg 648w" sizes="(max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Purpleland : pot lumineux habillé de tissu, jardin de fleurs violettes et de mousse" width="648" height="584" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
+            <figure class="planche-image"><img src="public/images/piece-40.jpeg" srcset="public/images/piece-40-360.jpeg 360w, public/images/piece-40.jpeg 648w" sizes="(max-width: 560px) 92vw, (max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Purpleland : pot lumineux habillé de tissu, jardin de fleurs violettes et de mousse" width="648" height="584" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
             <p class="planche-num">Planche I</p>
             <h3><button class="planche-ouvrir" type="button" data-univers="purpleland" aria-haspopup="dialog">Purpleland</button></h3>
             <p class="planche-genre">Pot lumineux</p>
             <p class="planche-desc">Un petit jardin de fleurs violettes et de mousse, abrité sous un couvercle de tissu et de dentelle.</p>
           </li>
           <li class="planche revele" style="--i:1">
-            <figure class="planche-image"><img src="public/images/piece-50.jpeg" srcset="public/images/piece-50-360.jpeg 360w, public/images/piece-50.jpeg 627w" sizes="(max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Brocéland : pot habillé de feuillages et de dentelle, avec sa clé ancienne, une clairière de champignons sous verre" width="627" height="502" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
+            <figure class="planche-image"><img src="public/images/piece-50.jpeg" srcset="public/images/piece-50-360.jpeg 360w, public/images/piece-50.jpeg 627w" sizes="(max-width: 560px) 92vw, (max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Brocéland : pot habillé de feuillages et de dentelle, avec sa clé ancienne, une clairière de champignons sous verre" width="627" height="502" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
             <p class="planche-num">Planche II</p>
             <h3><button class="planche-ouvrir" type="button" data-univers="broceland" aria-haspopup="dialog">Brocéland</button></h3>
             <p class="planche-genre">Forêt miniature</p>
             <p class="planche-desc">Une clairière sous verre, où mousse, fleurs et champignons se révèlent à la lumière.</p>
           </li>
           <li class="planche revele" style="--i:2">
-            <figure class="planche-image"><img src="public/images/piece-55.jpeg" srcset="public/images/piece-55-360.jpeg 360w, public/images/piece-55.jpeg 647w" sizes="(max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Magicpathland allumée : un sentier de forêt, pommes de pin et fleurs jaunes sous verre" width="647" height="636" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
+            <figure class="planche-image"><img src="public/images/piece-55.jpeg" srcset="public/images/piece-55-360.jpeg 360w, public/images/piece-55.jpeg 647w" sizes="(max-width: 560px) 92vw, (max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Magicpathland allumée : un sentier de forêt, pommes de pin et fleurs jaunes sous verre" width="647" height="636" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
             <p class="planche-num">Planche III</p>
             <h3><button class="planche-ouvrir" type="button" data-univers="magicpathland" aria-haspopup="dialog">Magicpathland</button></h3>
             <p class="planche-genre">Sentier de forêt</p>
             <p class="planche-desc">Un sentier en miniature, fait de rondins, de pommes de pin et de matières glanées.</p>
           </li>
           <li class="planche revele" style="--i:3">
-            <figure class="planche-image"><img src="public/images/piece-61.jpeg" srcset="public/images/piece-61-360.jpeg 360w, public/images/piece-61.jpeg 606w" sizes="(max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Firefly treeland allumée : un jardin de poche aux teintes chaudes" width="606" height="580" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
+            <figure class="planche-image"><img src="public/images/piece-61.jpeg" srcset="public/images/piece-61-360.jpeg 360w, public/images/piece-61.jpeg 606w" sizes="(max-width: 560px) 92vw, (max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Firefly treeland allumée : un jardin de poche aux teintes chaudes" width="606" height="580" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
             <p class="planche-num">Planche IV</p>
             <h3><button class="planche-ouvrir" type="button" data-univers="fireflytreeland" aria-haspopup="dialog">Firefly treeland</button></h3>
             <p class="planche-genre">Forêt au crépuscule</p>
             <p class="planche-desc">Des teintes chaudes et un jardin de poche illuminé, comme une forêt à l’heure des lucioles.</p>
           </li>
           <li class="planche revele" style="--i:0">
-            <figure class="planche-image"><img src="public/images/piece-99.jpeg" srcset="public/images/piece-99-360.jpeg 360w, public/images/piece-99.jpeg 639w" sizes="(max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Secret Cascadland allumée : une cascade bleue entre mousse et coquillages" width="639" height="635" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
+            <figure class="planche-image"><img src="public/images/piece-99.jpeg" srcset="public/images/piece-99-360.jpeg 360w, public/images/piece-99.jpeg 639w" sizes="(max-width: 560px) 92vw, (max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Secret Cascadland allumée : une cascade bleue entre mousse et coquillages" width="639" height="635" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
             <p class="planche-num">Planche V</p>
             <h3><button class="planche-ouvrir" type="button" data-univers="secretcascadland" aria-haspopup="dialog">Secret Cascadland</button></h3>
             <p class="planche-genre">Cascade sous verre</p>
             <p class="planche-desc">Une cascade secrète, entre mousse et coquillages, aux nuances d’eau, éclairée de l’intérieur.</p>
           </li>
           <li class="planche revele" style="--i:1">
-            <figure class="planche-image"><img src="public/images/piece-105.jpeg" srcset="public/images/piece-105-360.jpeg 360w, public/images/piece-105.jpeg 606w" sizes="(max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Rainbowland allumée : champignons et fleurs aux couleurs éclatantes" width="606" height="581" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
+            <figure class="planche-image"><img src="public/images/piece-105.jpeg" srcset="public/images/piece-105-360.jpeg 360w, public/images/piece-105.jpeg 606w" sizes="(max-width: 560px) 92vw, (max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Rainbowland allumée : champignons et fleurs aux couleurs éclatantes" width="606" height="581" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
             <p class="planche-num">Planche VI</p>
             <h3><button class="planche-ouvrir" type="button" data-univers="rainbowland" aria-haspopup="dialog">Rainbowland</button></h3>
             <p class="planche-genre">Couleurs sous ultraviolet</p>
             <p class="planche-desc">Des champignons et des fleurs éclatants, qui s’éveillent aussi sous la lumière ultraviolette.</p>
           </li>
           <li class="planche revele" style="--i:2">
-            <figure class="planche-image"><img src="public/images/piece-148.jpeg" srcset="public/images/piece-148-360.jpeg 360w, public/images/piece-148.jpeg 627w" sizes="(max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Fairy Bottle : bouteille lumineuse où une fée assise sur la lune se découpe" width="627" height="758" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
+            <figure class="planche-image"><img src="public/images/piece-148.jpeg" srcset="public/images/piece-148-360.jpeg 360w, public/images/piece-148.jpeg 627w" sizes="(max-width: 560px) 92vw, (max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Fairy Bottle : bouteille lumineuse où une fée assise sur la lune se découpe" width="627" height="758" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
             <p class="planche-num">Planche VII</p>
             <h3><button class="planche-ouvrir" type="button" data-univers="fairybottle" aria-haspopup="dialog">Fairy Bottle</button></h3>
             <p class="planche-genre">Bouteille lumineuse</p>
             <p class="planche-desc">Une bouteille de verre recyclé, où la silhouette d’une fée se dessine dans la neige et la lumière.</p>
           </li>
           <li class="planche revele" style="--i:3">
-            <figure class="planche-image"><img src="public/images/piece-189.jpeg" srcset="public/images/piece-189-360.jpeg 360w, public/images/piece-189.jpeg 568w" sizes="(max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Lanterne à silhouette : une fée découpée dans la lueur ambrée d’un pot de verre" width="568" height="879" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
+            <figure class="planche-image"><img src="public/images/piece-189.jpeg" srcset="public/images/piece-189-360.jpeg 360w, public/images/piece-189.jpeg 568w" sizes="(max-width: 560px) 92vw, (max-width: 680px) 44vw, (max-width: 1080px) 330px, 260px" alt="Lanterne à silhouette : une fée découpée dans la lueur ambrée d’un pot de verre" width="568" height="879" loading="lazy" decoding="async"><span class="coins" aria-hidden="true"></span></figure>
             <p class="planche-num">Planche VIII</p>
             <h3><button class="planche-ouvrir" type="button" data-univers="silhouettes" aria-haspopup="dialog">Silhouettes de forêt</button></h3>
             <p class="planche-genre">Lanternes à silhouettes</p>

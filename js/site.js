@@ -74,7 +74,7 @@
   dlg.addEventListener('close', () => {
     document.documentElement.classList.remove('visionneuse-ouverte');
     if (poussee && history.state && history.state.univers) { poussee = false; history.back(); }
-    else if (location.hash.startsWith('#univers-')) history.replaceState(null, '', '#univers');
+    else if (location.hash.startsWith('#univers-')) history.replaceState(null, '', location.pathname + location.search);
     if (ouvertePar && document.contains(ouvertePar)) ouvertePar.focus({ preventScroll: true });
   });
   window.addEventListener('popstate', e => {
@@ -169,6 +169,19 @@
     $('#univers').scrollIntoView();
     ouvre(h[1], { pousser: false });
   }
+
+  // ——— les liens vers un chapitre : la page glisse jusqu’à lui, sans laisser d’ancre dans l’adresse
+  // (sinon, à la réouverture du site, le navigateur redescendait tout seul jusqu’à ce chapitre)
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey) return;
+    const cible = document.getElementById(a.getAttribute('href').slice(1));
+    if (!cible) return;
+    e.preventDefault();
+    cible.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (!cible.hasAttribute('tabindex')) cible.setAttribute('tabindex', '-1');
+    cible.focus({ preventScroll: true });
+  });
 
   // ——— le sommaire (téléphones)
   const menu = $('.menu-bouton'), nav = $('#navigation');

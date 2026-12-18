@@ -9,7 +9,7 @@ const SRC = new URL('./textures/', import.meta.url), OUT = new URL('../public/gr
 
 // nom, échelle, fond (null = transparent → WebP, ou PNG pour les tout petits ; sinon JPEG opaque), voile posé par-dessus
 const RECETTES = [
-  ['parchemin', 1.5, '#f6edd6', null],
+  ['parchemin', 1.5, '#ffffff', null], // grain sur blanc : il se multiplie avec la couleur du papier (voir grimoire.css)
   ['cuir', 1.5, '#1f3529', 'rgba(30,52,40,.46)'], // le voile adoucit le grain, comme avant
   ['barbe-haut', 2, null, null], ['barbe-bas', 2, null, null],
   ['coin-hg', 2, null, null], ['coin-hd', 2, null, null], ['coin-bg', 2, null, null], ['coin-bd', 2, null, null],
@@ -25,7 +25,7 @@ for (const [nom, k, fond, voile] of RECETTES) {
     if (fond) { g.fillStyle = fond; g.fillRect(0, 0, c.width, c.height); }
     g.drawImage(im, 0, 0, c.width, c.height);
     if (voile) { g.fillStyle = voile; g.fillRect(0, 0, c.width, c.height); }
-    return fond ? c.toDataURL('image/jpeg', fond === '#f6edd6' ? .62 : .74) : c.width * c.height > 20000 ? c.toDataURL('image/webp', .82) : c.toDataURL('image/png');
+    return fond ? c.toDataURL('image/jpeg', fond === '#ffffff' ? .62 : .74) : c.width * c.height > 20000 ? c.toDataURL('image/webp', .82) : c.toDataURL('image/png');
   }, [svg, k, fond, voile]);
   const ext = url.startsWith('data:image/jpeg') ? 'jpg' : url.startsWith('data:image/webp') ? 'webp' : 'png', buf = Buffer.from(url.split(',')[1], 'base64');
   writeFileSync(new URL(`${nom}.${ext}`, OUT), buf);
