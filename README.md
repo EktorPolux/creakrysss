@@ -20,7 +20,7 @@ puis ouvrir <http://127.0.0.1:8765/>.
 
 - `index.html` : les textes, les huit planches, le conte, l’atelier, le contact.
 - `css/grimoire.css` : la mise en page, du téléphone au grand écran.
-- `js/site.js` : la visionneuse des planches (flèches, vignettes, glisser du doigt, lien direct `#univers-broceland`), le sommaire sur téléphone, les apparitions douces.
+- `js/site.js` : la visionneuse des planches (flèches, glisser du doigt, lien direct `#univers-broceland`), le sommaire sur téléphone, les apparitions douces.
 - `js/foret.js` : les lucioles et les esprits de la forêt.
 - `public/images/` : les photographies du book.
 - `public/grimoire/` : les matières (cuir, parchemin, barbes du papier, coins, fleurons, sceau, écriture elfique inventée), toutes calculées par `outils/ornements.mjs` (`node outils/ornements.mjs` pour les refaire).

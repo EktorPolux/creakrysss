@@ -289,13 +289,14 @@
   <dialog class="visionneuse" id="visionneuse" aria-labelledby="v-titre">
     <div class="v-livre">
       <div class="v-image">
-        <img id="v-photo" alt="">
-        <button class="v-fleche v-prec" type="button" aria-label="Photographie précédente"><span aria-hidden="true">‹</span></button>
-        <button class="v-fleche v-suiv" type="button" aria-label="Photographie suivante"><span aria-hidden="true">›</span></button>
-        <ol class="v-vignettes" id="v-vignettes" aria-label="Photographies"></ol>
+        <button class="v-fermer" type="button" aria-label="Fermer"><span aria-hidden="true">×</span></button>
+        <div class="v-cadre">
+          <img id="v-photo" alt="">
+          <button class="v-fleche v-prec" type="button" aria-label="Photographie précédente"><span aria-hidden="true">‹</span></button>
+          <button class="v-fleche v-suiv" type="button" aria-label="Photographie suivante"><span aria-hidden="true">›</span></button>
+        </div>
       </div>
       <div class="v-page parchemin">
-        <button class="v-fermer" type="button" aria-label="Fermer"><span aria-hidden="true">×</span></button>
         <p class="planche-num" id="v-num"></p>
         <h2 id="v-titre"></h2>
         <p class="v-genre" id="v-genre"></p>

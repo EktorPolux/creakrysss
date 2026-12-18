@@ -26,12 +26,11 @@
       desc: 'Des silhouettes découpées ou peintes sur le verre, coiffées de trésors glanés en forêt.' }
   };
   const photo = id => `public/images/piece-${id}.jpeg`;
-  const vignette = id => `public/images/piece-${id}-360.jpeg`;
   const $ = s => document.querySelector(s);
 
   // ——— la visionneuse
   const dlg = $('#visionneuse');
-  const img = $('#v-photo'), vign = $('#v-vignettes');
+  const img = $('#v-photo');
   let cle = null, n = 0, ouvertePar = null, poussee = false;
 
   function montre(i, immediat) {
@@ -47,7 +46,6 @@
       setTimeout(() => (pre.complete ? pose() : (pre.onload = pre.onerror = pose)), 180);
     }
     $('#v-compte').textContent = `Photographie ${n + 1} sur ${u.photos.length}`;
-    vign.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === n)));
   }
 
   function ouvre(k, { pousser = true } = {}) {
@@ -60,7 +58,6 @@
     $('#v-desc').textContent = u.desc;
     $('#v-fiche').innerHTML = u.fiche.map(l => `<li>${l}</li>`).join('');
     $('#v-demander').href = `mailto:${MAIL}?subject=${encodeURIComponent('Renseignements sur ' + u.nom)}`;
-    vign.innerHTML = u.photos.map((p, i) => `<li><button type="button" aria-label="Photographie ${i + 1}"><img src="${vignette(p)}" alt="" loading="lazy"></button></li>`).join('');
     img.removeAttribute('src');
     montre(0, true);
     u.photos.forEach(p => { const pre = new Image(); pre.src = photo(p); });
@@ -92,10 +89,6 @@
   $('.v-prec').addEventListener('click', () => montre(n - 1));
   $('.v-suiv').addEventListener('click', () => montre(n + 1));
   $('.v-fermer').addEventListener('click', () => ferme());
-  vign.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (b) montre([...vign.querySelectorAll('button')].indexOf(b));
-  });
   dlg.addEventListener('click', e => { if (e.target === dlg) ferme(); });
   dlg.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); montre(n + (e.key === 'ArrowLeft' ? -1 : 1)); }

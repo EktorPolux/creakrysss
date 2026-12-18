@@ -280,19 +280,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ——— la visionneuse ——— */
 .visionneuse { width: min(1040px, calc(100% - 32px)); max-width: none; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 0; background: transparent; color: var(--encre); overflow: visible; }
 .visionneuse::backdrop { background: rgb(7 13 9 / .8); backdrop-filter: blur(3px); }
-.v-livre { display: grid; grid-template-columns: 1.18fr .82fr; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 6px; overflow: hidden; background: #0e1812; box-shadow: 0 30px 90px rgb(0 0 0 / .65), 0 0 0 1px rgb(201 163 92 / .3); }
-.v-image { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; background: radial-gradient(ellipse at 50% 45%, #22342a, #0c140f 75%); }
-#v-photo { width: 100%; height: min(66vh, 560px); object-fit: contain; transition: opacity .35s ease; }
+.v-livre { position: relative; display: grid; grid-template-columns: 1.18fr .82fr; grid-template-rows: minmax(0, 1fr); height: min(640px, calc(100vh - 32px)); height: min(640px, calc(100dvh - 32px)); border-radius: 6px; overflow: hidden; background: #0e1812; box-shadow: 0 30px 90px rgb(0 0 0 / .65), 0 0 0 1px rgb(201 163 92 / .3); }
+.v-image { display: flex; flex-direction: column; min-height: 0; background: radial-gradient(ellipse at 50% 45%, #22342a, #0c140f 75%); }
+.v-cadre { position: relative; flex: 1 1 auto; min-height: 0; }
+#v-photo { width: 100%; height: 100%; object-fit: contain; transition: opacity .35s ease; }
 #v-photo.change { opacity: 0; }
-.v-fleche { position: absolute; top: calc(50% - 50px); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgb(236 213 156 / .45); background: rgb(10 18 13 / .55); color: #f0dfb0; font-size: 28px; line-height: 1; padding-bottom: 3px; transition: background .3s; }
+.v-fleche { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgb(236 213 156 / .45); background: rgb(10 18 13 / .55); color: #f0dfb0; font-size: 28px; line-height: 1; padding-bottom: 3px; transition: background .3s; }
 .v-fleche:hover { background: rgb(10 18 13 / .8); }
 .v-prec { left: 14px; } .v-suiv { right: 14px; }
-.v-vignettes { list-style: none; padding: 12px 14px 16px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.v-vignettes button { display: block; width: 54px; height: 54px; padding: 0; border: 1px solid transparent; border-radius: 3px; overflow: hidden; background: none; opacity: .55; transition: opacity .3s, border-color .3s; }
-.v-vignettes button[aria-current="true"] { opacity: 1; border-color: var(--or); }
-.v-vignettes img { width: 100%; height: 100%; object-fit: cover; }
 .v-page { position: relative; padding: 50px 36px 32px; overflow: auto; }
-.v-fermer { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgb(122 90 42 / .4); background: rgb(255 255 255 / .25); font-size: 24px; line-height: 1; padding-bottom: 3px; }
+.v-fermer { position: absolute; top: 12px; right: 12px; z-index: 3; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgb(122 90 42 / .4); background: rgb(255 255 255 / .25); font-size: 24px; line-height: 1; padding-bottom: 3px; }
 .v-page h2 { margin-top: 6px; font: 500 clamp(36px, 4vw, 50px)/1 var(--serif); letter-spacing: -.02em; }
 .v-genre { margin-top: 6px; font: italic 500 20px/1.3 var(--serif); color: var(--sepia); }
 .v-desc { margin-top: 14px; font-size: 15px; line-height: 1.65; color: #4d4130; }
@@ -413,14 +410,12 @@ html.visionneuse-ouverte { overflow: hidden; }
   .contacts a { font-size: 23px; }
   .dos-pied { flex-direction: column; margin-top: 46px; }
   .visionneuse { width: 100%; max-width: 100%; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; margin: 0; }
-  .v-livre { grid-template-columns: 1fr; height: 100%; max-height: 100dvh; border-radius: 0; overflow: auto; }
-  .v-image { position: sticky; top: 0; z-index: 1; }
-  #v-photo { height: min(46vh, 380px); }
-  .v-fleche { width: 40px; height: 40px; top: calc(50% - 46px); }
-  .v-vignettes { padding: 8px 10px 12px; }
-  .v-vignettes button { width: 46px; height: 46px; }
+  .v-livre { display: block; height: 100%; border-radius: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .v-image { position: sticky; top: 0; z-index: 1; } /* la croix et les flèches suivent la photo, toujours séparées */
+  .v-cadre { flex: none; height: min(52vh, 420px); }
+  .v-fleche { width: 40px; height: 40px; top: max(50%, 78px); }
   .v-page { overflow: visible; padding: 28px 22px 40px; }
-  .v-fermer { position: fixed; top: 12px; right: 12px; z-index: 3; background: rgb(244 233 207 / .92); }
+  .v-fermer { top: 10px; right: 10px; border-color: rgb(236 213 156 / .45); background: rgb(10 18 13 / .6); color: #f0dfb0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
