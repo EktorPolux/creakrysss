@@ -1,9 +1,14 @@
 // Génère les matières et ornements du grimoire (SVG procéduraux) : node outils/ornements.mjs
 // Tout est calculé : grain du parchemin, cuir, barbes du papier, coins de planche, fleurons dorés, sceau de cire,
 // écriture elfique inventée (aucun alphabet existant), fond de lettrine.
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 const OUT = new URL('../public/grimoire/', import.meta.url);
-const save = (name, svg) => writeFileSync(new URL(name, OUT), svg.replace(/\n\s*/g, '\n').trim() + '\n');
+// les matières à filtres (grain, lumière, flou) sont lourdes à peindre pour un téléphone : leurs sources SVG vont
+// dans outils/textures/, et outils/cuire.mjs les « cuit » en images légères dans public/grimoire/
+const SRC = new URL('./textures/', import.meta.url);
+mkdirSync(SRC, { recursive: true });
+const LOURDS = /^(parchemin|cuir|barbe-|coin-|sceau)/;
+const save = (name, svg) => writeFileSync(new URL(name, LOURDS.test(name) ? SRC : OUT), svg.replace(/\n\s*/g, '\n').trim() + '\n');
 const rng = seed => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const f = n => (Math.round(n * 100) / 100).toString();
 const TAU = Math.PI * 2;
@@ -57,8 +62,8 @@ function barbe(bas) {
 <defs><filter id="o" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>
 <filter id="g" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .4  0 0 0 0 .31  0 0 0 0 .18  .85 0 0 0 -.45"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
 <path d="${line(bas ? 2 : -2.2)}${close}" fill="#000" opacity=".5" filter="url(#o)"/>
-<path d="${frange}${close}" fill="#f3e7cc" opacity=".55"/>
-<path d="${line(0)}${close}" fill="#efe1c1"/>
+<path d="${frange}${close}" fill="#f2e8d0" opacity=".55"/>
+<path d="${line(0)}${close}" fill="#eee2c7"/>
 <path d="${line(0)}${close}" fill="#000" filter="url(#g)"/>
 </svg>`;
 }

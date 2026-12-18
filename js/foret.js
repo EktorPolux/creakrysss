@@ -4,63 +4,40 @@
 // clignent des yeux, balancent un peu les jambes ; un défilement brusque ou une main trop vive les fait s’effacer.
 (() => {
   const reduit = matchMedia('(prefers-reduced-motion: reduce)');
-  const TAU = Math.PI * 2;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const borne = (v, a, b) => Math.max(a, Math.min(b, v));
-  const lisse = t => t * t * (3 - 2 * t);
   const etroit = () => innerWidth < 680;
 
-  // ——— les lucioles : de petites lueurs posées sur leur propre calque, que l’on déplace sans rien repeindre
+  // ——— les lucioles : leur vol et leur scintillement sont des animations CSS, que la carte graphique joue seule,
+  // même pendant un défilement rapide ; le script ne fait que les poser, une fois.
   const NOMBRE = { couverture: [9, 6], conte: [7, 5], dos: [4, 3] };
   const essaims = {};
 
   class Essaim {
     constructor(boite) {
-      this.boite = boite; this.nom = boite.dataset.lucioles;
-      this.lieu = boite.parentElement; this.visible = false; this.l = []; this.ancre = null;
+      this.boite = boite; this.nom = boite.dataset.lucioles; this.lieu = boite.parentElement; this.visible = false;
       const [n, nm] = NOMBRE[this.nom] || [4, 3];
       const total = etroit() ? nm : n;
       for (let i = 0; i < total; i++) {
         const el = document.createElement('span');
         el.className = 'luciole';
+        el.style.cssText = `left:${rnd(6, 94).toFixed(1)}%;top:${rnd(14, 88).toFixed(1)}%;--t:${rnd(.7, 1.1).toFixed(2)};` +
+          `--derive:derive-${1 + (i % 4)};--d1:${rnd(16, 28).toFixed(1)}s;--d2:${rnd(4.5, 9).toFixed(1)}s;--r1:-${rnd(0, 28).toFixed(1)}s;--r2:-${rnd(0, 9).toFixed(1)}s`;
         boite.append(el);
-        this.l.push({
-          el, hx: rnd(.06, .94), hy: rnd(.14, .88), ax: rnd(26, 80), ay: rnd(18, 54), fx: rnd(.018, .045), fy: rnd(.014, .04),
-          p1: rnd(0, TAU), p2: rnd(0, TAU), rythme: rnd(.1, .22), phase: rnd(0, TAU), taille: rnd(.7, 1.1), x: null, y: null
-        });
       }
-      this.mesure();
+      // la compagne : une luciole qui vient tourner près de l’esprit quand il est là ; il la suit des yeux
+      this.compagne = document.createElement('span');
+      this.compagne.className = 'luciole compagne';
+      boite.append(this.compagne);
     }
-    mesure() {
-      const r = this.lieu.getBoundingClientRect();
-      this.w = r.width; this.h = r.height;
-      for (const f of this.l) f.x = null;
-      this.dessine(this.t || 0);
+    accompagne(x, y) {
+      const c = this.compagne;
+      if (c.classList.contains('pres')) return;
+      c.style.left = `${x.toFixed(0)}px`; c.style.top = `${(y - 30).toFixed(0)}px`;
+      c.classList.add('pres');
     }
-    // t en secondes ; la première luciole tourne autour de l’esprit quand il est là (il la suit des yeux)
-    bouge(t, dt) {
-      const k = dt ? 1 - Math.exp(-dt * .9) : 1;
-      this.l.forEach((f, i) => {
-        let tx, ty;
-        if (i === 0 && this.ancre) {
-          tx = this.ancre.x + 105 * Math.sin(t * .11 + f.p1) + 30 * Math.sin(t * .27 + f.p2);
-          ty = this.ancre.y - 34 + 42 * Math.sin(t * .09 + f.p2) + 14 * Math.sin(t * .31 + f.p1);
-        } else {
-          tx = f.hx * this.w + f.ax * Math.sin(t * f.fx * TAU + f.p1) + f.ax * .35 * Math.sin(t * f.fx * 2.7 * TAU + f.p2);
-          ty = f.hy * this.h + f.ay * Math.sin(t * f.fy * TAU + f.p2) + f.ay * .3 * Math.sin(t * f.fy * 3.1 * TAU + f.p1);
-        }
-        if (f.x === null) { f.x = tx; f.y = ty; } else { f.x += (tx - f.x) * k; f.y += (ty - f.y) * k; }
-      });
-    }
-    dessine(t) {
-      if (this.l.length && this.l[0].x === null) this.bouge(t, 0);
-      for (const f of this.l) {
-        // une luciole s’allume, s’éteint presque, se rallume : jamais en même temps que ses voisines
-        const p = lisse(borne(Math.sin(t * f.rythme * TAU + f.phase) * .5 + .5, 0, 1));
-        f.el.style.opacity = (reduit.matches ? .45 : .1 + .7 * p).toFixed(3);
-        f.el.style.transform = `translate3d(${f.x.toFixed(1)}px,${f.y.toFixed(1)}px,0) scale(${f.taille.toFixed(2)})`;
-      }
-    }
+    libere() { this.compagne.classList.remove('pres'); }
+    position() { const r = this.compagne.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   }
 
   // ——— les esprits
@@ -136,18 +113,20 @@
       this.etat = 'fuite'; this.el.classList.remove('est-la', 'balance'); this.el.classList.add('fuit');
       this.repos = now + repos;
       setTimeout(() => { if (this.etat === 'fuite') { this.etat = 'absent'; this.el.remove(); } }, 900);
+      this.libere();
     }
-    efface(now, repos) { this.etat = 'absent'; this.el.classList.remove('est-la', 'fuit', 'balance'); this.el.remove(); this.repos = now + repos; }
+    efface(now, repos) { this.etat = 'absent'; this.el.classList.remove('est-la', 'fuit', 'balance'); this.el.remove(); this.repos = now + repos; this.libere(); }
+    libere() { const e = this.def.essaim && essaims[this.def.essaim]; if (e) e.libere(); }
     tete_() { const r = this.el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .33, r }; }
     // le regard : la main si elle approche doucement, sinon la luciole compagne, sinon un peu partout, sans hâte
-    vit(now, dt, t) {
+    vit(now, dt) {
       const { x, y, r } = this.tete_();
       const e = this.def.essaim && essaims[this.def.essaim];
-      if (e) { const s = e.lieu.getBoundingClientRect(); e.ancre = { x: x - s.left, y: y - s.top }; }
+      if (e) { const s = e.lieu.getBoundingClientRect(); e.accompagne(x - s.left, y - s.top); }
       let cible = null;
       if (souris && Math.hypot(souris.x - x, souris.y - y) < 220) cible = souris;
-      else if (e && e.visible && e.l[0].x !== null) {
-        const s = e.lieu.getBoundingClientRect(), f = { x: s.left + e.l[0].x, y: s.top + e.l[0].y };
+      else if (e && e.visible && !reduit.matches) {
+        const f = e.position();
         if (Math.hypot(f.x - x, f.y - y) < 300 && !(this.def.lit && now % 20000 < 9000)) cible = f;
       }
       if (!cible) {
@@ -205,40 +184,31 @@
     }
   }
 
-  // ——— une seule boucle, qui s’endort dès que rien n’est à l’écran
+  // ——— une petite boucle, seulement quand un esprit est là (son regard) ; sinon, rien ne tourne
   const listeEssaims = [...document.querySelectorAll('[data-lucioles]')].map(c => (essaims[c.dataset.lucioles] = new Essaim(c)));
-  let enMarche = false, tPrecBoucle = 0, dernierDessin = 0;
-  const t0 = performance.now();
+  let enMarche = false, tPrecBoucle = 0;
   function boucle(now) {
     const dt = Math.min(.1, (now - tPrecBoucle) / 1000); tPrecBoucle = now;
-    const t = (now - t0) / 1000;
     const vivants = esprits.filter(s => s.etat === 'present');
-    for (const s of vivants) s.vit(now, dt, t);
-    if (now - dernierDessin > 28) {
-      const dtl = (now - (dernierDessin || now)) / 1000; dernierDessin = now;
-      for (const e of listeEssaims) if (e.visible) { e.bouge(t, dtl); e.t = t; e.dessine(t); }
-      for (const e of listeEssaims) if (!vivants.some(s => s.def.essaim === e.nom)) e.ancre = null;
-    }
-    // tout ici est lent : trente images par seconde suffisent, et la page se repose entre deux
-    if (!document.hidden && (listeEssaims.some(e => e.visible) || vivants.length)) setTimeout(() => requestAnimationFrame(boucle), 26);
+    for (const s of vivants) s.vit(now, dt);
+    if (!document.hidden && vivants.length) setTimeout(() => requestAnimationFrame(boucle), 30); // trente images par seconde suffisent
     else enMarche = false;
   }
   function reveille() {
-    if (enMarche || reduit.matches || document.hidden) return;
+    if (enMarche || reduit.matches || document.hidden || !esprits.some(s => s.etat === 'present')) return;
     enMarche = true; tPrecBoucle = performance.now(); requestAnimationFrame(boucle);
   }
 
+  // hors de l’écran, les lucioles se mettent en pause
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => {
-      for (const en of es) { const e = listeEssaims.find(x => x.lieu === en.target); if (e) e.visible = en.isIntersecting; }
-      reveille();
+      for (const en of es) {
+        const e = listeEssaims.find(x => x.lieu === en.target);
+        if (e) { e.visible = en.isIntersecting; e.boite.classList.toggle('endormies', !en.isIntersecting); }
+      }
     });
     listeEssaims.forEach(e => io.observe(e.lieu));
   } else listeEssaims.forEach(e => { e.visible = true; });
-  if ('ResizeObserver' in window) {
-    const ro = new ResizeObserver(es => { for (const en of es) { const e = listeEssaims.find(x => x.lieu === en.target); if (e) e.mesure(); } });
-    listeEssaims.forEach(e => ro.observe(e.lieu));
-  }
 
   addEventListener('scroll', () => {
     const now = performance.now(), dy = Math.abs(scrollY - yPrec), dtt = Math.max(16, now - tPrec);
