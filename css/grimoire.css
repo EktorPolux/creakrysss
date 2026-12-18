@@ -347,6 +347,7 @@ html.visionneuse-ouverte { overflow: hidden; }
 .kodama.balance .k-jambe-d { animation: jambe 3.4s ease-in-out -1.7s infinite; }
 @keyframes jambe { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
 .planche-image .kodama { --k: 18px; }
+.kodama.immobile .k-souffle, .kodama.immobile .k-jambe { animation-play-state: paused; }
 .esprits-endormis .kodama { display: none; }
 
 /* ——— apparitions douces au fil de la lecture ——— */

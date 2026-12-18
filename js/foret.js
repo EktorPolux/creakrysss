@@ -120,7 +120,8 @@
     tete_() { const r = this.el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .33, r }; }
     // le regard : la main si elle approche doucement, sinon la luciole compagne, sinon un peu partout, sans hâte
     vit(now, dt) {
-      const { x, y, r } = this.tete_();
+      if (now - dernierDefilement < 250) return; // pendant qu’on défile, l’esprit reste immobile : rien à repeindre
+      const { x, y } = this.tete_();
       const e = this.def.essaim && essaims[this.def.essaim];
       if (e) { const s = e.lieu.getBoundingClientRect(); e.accompagne(x - s.left, y - s.top); }
       let cible = null;
@@ -154,7 +155,6 @@
         this.el.classList.toggle('balance', b);
         this.prochainBalance = now + (b ? rnd(6000, 11000) : rnd(12000, 26000));
       }
-      return r;
     }
   }
   const esprits = PERCHOIRS.map(d => new Esprit(d));
@@ -213,7 +213,13 @@
   addEventListener('scroll', () => {
     const now = performance.now(), dy = Math.abs(scrollY - yPrec), dtt = Math.max(16, now - tPrec);
     vitesse = Math.max(vitesse, dy / dtt * 1000); yPrec = scrollY; tPrec = now; dernierDefilement = now;
+    // un défilement brusque : l’esprit s’est déjà caché (sans fondu, il n’y a rien à repeindre pendant qu’on défile)
+    if (vitesse > 1300) for (const s of esprits) if (s.etat !== 'absent') s.efface(now, rnd(9000, 16000));
+    for (const s of esprits) if (s.etat === 'present') s.el.classList.add('immobile');
+    clearTimeout(finDefilement);
+    finDefilement = setTimeout(() => { for (const s of esprits) s.el.classList.remove('immobile'); }, 250);
   }, { passive: true });
+  let finDefilement = 0;
   let sourisT = 0;
   addEventListener('pointermove', e => {
     const now = performance.now();
